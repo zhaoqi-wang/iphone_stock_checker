@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#f5f5f7" />
+<meta name="description" content="Kanto Apple Store · iPhone 18 Pro / Pro Max 与 iPhone Duo 全系 40 款机型自由勾选 · 关东圈全 6 家直营店实时在库监控" />
+<title>Kanto Apple Store · iPhone 18 &amp; Duo 在库即时监控</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111'/%3E%3Ccircle cx='32' cy='24' r='7' fill='%23fff'/%3E%3Crect x='22' y='34' width='20' height='14' rx='4' fill='%23fff'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <span class="brand-dot"></span>
+        <span class="brand-ring"></span>
+      </div>
+      <div class="brand-copy">
+        <h1>Kanto Apple Store · iPhone 18 &amp; Duo 在库即时监控</h1>
+        <p class="subtitle">
+          支持 <strong>iPhone 18 Pro / Pro Max 与 iPhone Duo 全系 40 款</strong>自由勾选
+          <span class="dot-sep">·</span> 关东圈全 6 家直营店
+          <span class="dot-sep">·</span> 免订阅直连官方接口
+        </p>
+      </div>
+    </div>
+
+    <div class="status-cluster">
+      <div class="badge-row">
+        <span id="sseBadge" class="badge badge--pending" role="status" aria-live="polite">
+          <span id="sseDot" class="dot"></span><span id="sseText">连接中…</span>
+        </span>
+        <span id="monitorBadge" class="badge badge--muted" role="status" aria-live="polite">
+          <span id="monitorDot" class="dot"></span><span id="monitorText">等待数据…</span>
+        </span>
+        <span id="simBadge" class="badge badge--purple" hidden>[模拟测试状态]</span>
+      </div>
+
+      <div class="status-meta">
+        <div id="countdownText" class="countdown">下次查询：--</div>
+        <div class="meta-line">
+          <span class="meta-label">上次查询</span>
+          <span id="lastChecked" class="meta-value">--</span>
+        </div>
+        <div class="meta-line meta-line--tight">
+          <span class="meta-label">API</span>
+          <span id="latencyText" class="meta-value">-- ms</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-label">Token 额度</span>
+          <span id="budgetText" class="meta-value">--</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="page-nav" aria-label="页面导航">
+    <a href="/" class="page-nav-link is-active" aria-current="page">📡 实时在库监控</a>
+    <a href="/history" class="page-nav-link">📊 过去补货历史 <span id="historyNavCount" class="nav-count" hidden>0</span></a>
+  </nav>
+
+  <div class="toolbar">
+    <div class="toolbar-group">
+      <button id="openPickerBtn" class="btn btn--picker" type="button" aria-haspopup="dialog" aria-controls="modelPickerModal">
+        <span class="btn-icon" aria-hidden="true">🎛️</span>
+        <span class="btn-label">选择监控机型</span>
+        <span id="watchedCountBadge" class="btn-count">已选 -- / 40</span>
+      </button>
+
+      <button id="refreshBtn" class="btn btn--primary" type="button">
+        <span class="btn-icon" aria-hidden="true">⟳</span>
+        <span class="btn-label">立即刷新</span>
+      </button>
+
+      <div class="select-wrap">
+        <label class="sr-only" for="intervalSelect">轮询间隔</label>
+        <select id="intervalSelect" class="select">
+          <option value="30">30秒 (蹲守)</option>
+          <option value="60" selected>60秒 (推荐)</option>
+          <option value="120">120秒 (省流)</option>
+        </select>
+      </div>
+
+      <button id="toggleMonitorBtn" class="btn btn--ghost" type="button">
+        <span class="btn-icon" aria-hidden="true">❙❙</span>
+        <span class="btn-label">暂停</span>
+      </button>
+    </div>
+
+    <div class="toolbar-group toolbar-group--end">
+      <button id="simulateBtn" class="btn btn--sim" type="button">
+        <span class="btn-icon" aria-hidden="true">🔔</span>
+        <span class="btn-label">模拟到货提醒</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="layout">
+  <!-- ===== Alerts / banners ===== -->
+  <div id="bannerHost" class="banner-host" aria-live="polite"></div>
+
+  <!-- ===== Target models ===== -->
+  <section class="section" aria-labelledby="modelsHeading">
+    <div class="section-head">
+      <div>
+        <h2 id="modelsHeading" class="section-title">监控目标型号</h2>
+        <p class="section-sub">iPhone 18 Pro / Pro Max / Duo · 全容量全配色 · SIMフリー · 官方含税价</p>
+      </div>
+      <span id="watchedChip" class="chip chip--quiet">等待数据…</span>
+    </div>
+    <div id="modelGrid" class="model-grid" aria-busy="true">
+      <div class="skeleton-card skeleton-card--hero"></div>
+      <div class="skeleton-card skeleton-card--hero"></div>
+    </div>
+  </section>
+
+  <!-- ===== Stores ===== -->
+  <section class="section" aria-labelledby="storesHeading">
+    <div class="section-head section-head--wrap">
+      <div>
+        <h2 id="storesHeading" class="section-title">关东圈 6 家 Apple Store 实时库存</h2>
+        <p class="section-sub">数据来自 Apple 日本官网店内取货接口 · 仅供个人参考</p>
+      </div>
+      <div id="filterBar" class="filter-bar" role="group" aria-label="筛选门店库存">
+        <button class="pill is-active" type="button" data-filter="all" aria-pressed="true">全部已选</button>
+        <button class="pill" type="button" data-filter="in_stock" aria-pressed="false">仅看有货门店</button>
+      </div>
+    </div>
+
+    <div id="storeGrid" class="store-grid" aria-busy="true">
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+    </div>
+    <p id="storeEmpty" class="empty-state" hidden>当前筛选条件下没有符合条件的门店。</p>
+  </section>
+
+  <!-- ===== Bottom: alerts + log ===== -->
+  <section class="bottom-grid" aria-label="提醒设置与监控日志">
+    <div class="panel" aria-labelledby="alertCenterHeading">
+      <div class="panel-head">
+        <div>
+          <h2 id="alertCenterHeading" class="panel-title">到货提醒设置</h2>
+          <p class="panel-sub">补货瞬间立刻通知你</p>
+        </div>
+        <span class="chip chip--free">完全免费</span>
+      </div>
+
+      <div class="setting-list">
+        <div class="setting-row">
+          <div class="setting-copy">
+            <div class="setting-title">浏览器声音警报</div>
+            <p class="setting-desc">检测到补货时播放提示音（无需下载音频文件）</p>
+          </div>
+          <div class="setting-actions">
+            <button id="testSoundBtn" class="btn btn--tiny" type="button">测试提示音</button>
+            <label class="switch">
+              <input id="soundToggle" type="checkbox" checked />
+              <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+              <span class="sr-only">浏览器声音警报</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-copy">
+            <div class="setting-title">浏览器桌面通知</div>
+            <p class="setting-desc">使用系统通知中心弹出补货卡片（需授权）</p>
+          </div>
+          <div class="setting-actions">
+            <span id="notifyPerm" class="perm-tag">未授权</span>
+            <label class="switch">
+              <input id="notifyToggle" type="checkbox" />
+              <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+              <span class="sr-only">浏览器桌面通知</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-copy">
+            <div class="setting-title">macOS 系统原生通知</div>
+            <p class="setting-desc">由监控服务端通过 macOS 通知中心推送</p>
+          </div>
+          <div class="setting-actions">
+            <button id="testMacBtn" class="btn btn--tiny" type="button">测试通知</button>
+            <label class="switch">
+              <input id="macToggle" type="checkbox" />
+              <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+              <span class="sr-only">macOS 系统原生通知</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="setting-row setting-row--stack">
+          <div class="setting-copy">
+            <div class="setting-title">Webhook 推送</div>
+            <p class="setting-desc">支持 Bark / Discord / Slack / 飞书 / ntfy，粘贴完整地址即可</p>
+          </div>
+          <div class="webhook-form">
+            <label class="sr-only" for="webhookUrl">Webhook 地址</label>
+            <input id="webhookUrl" class="input" type="url" inputmode="url" autocomplete="off"
+                   placeholder="https://api.day.app/你的BarkKey" />
+            <button id="saveWebhookBtn" class="btn btn--secondary" type="button">保存</button>
+            <button id="testWebhookBtn" class="btn btn--ghost btn--nowrap" type="button">测试推送</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel panel--log" aria-labelledby="logHeading">
+      <div class="panel-head">
+        <div>
+          <h2 id="logHeading" class="panel-title">实时监控日志 / 补货记录</h2>
+          <p class="panel-sub">北京时间与 JST 双时区标注</p>
+        </div>
+        <span id="eventCount" class="chip chip--quiet">-- 条</span>
+      </div>
+      <ol id="eventList" class="event-list" aria-live="polite"></ol>
+      <p id="eventEmpty" class="empty-state empty-state--inline">暂无记录，正在等待首次查询…</p>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>
+      数据直接来自 Apple 日本官网（<span class="mono">apple.com/jp</span>）· 非 Apple 官方产品，仅供个人监控使用
+    </p>
+    <p class="footer-meta">
+      页面状态更新于 <span id="updatedAt">--</span>
+    </p>
+  </footer>
+</main>
+
+<!-- ===== Model picker modal ===== -->
+<div id="modelPickerModal" class="modal" role="dialog" aria-modal="true"
+     aria-labelledby="modelPickerTitle" aria-describedby="modelPickerDesc" hidden>
+  <div class="modal-backdrop" data-picker-close></div>
+  <div class="modal-panel" role="document">
+    <header class="modal-head">
+      <div class="modal-head-copy">
+        <h2 id="modelPickerTitle" class="modal-title">选择监控机型</h2>
+        <p id="modelPickerDesc" class="modal-sub">
+          自由勾选 1–40 款 iPhone（iPhone Duo / 18 Pro / 18 Pro Max 全容量全配色），保存后立即生效。
+        </p>
+      </div>
+      <button id="pickerCloseBtn" class="modal-close" type="button" aria-label="关闭机型选择" data-picker-close>×</button>
+    </header>
+
+    <div id="pickerSeriesTabs" class="picker-tabs" role="group" aria-label="按机型系列筛选"></div>
+
+    <div class="picker-tools">
+      <div id="pickerCapacityFilters" class="filter-bar" role="group" aria-label="按容量筛选"></div>
+      <div class="picker-quick" role="group" aria-label="批量快捷操作">
+        <button class="btn btn--tiny" type="button" data-quick="all">全选当前列表</button>
+        <button class="btn btn--tiny" type="button" data-quick="none">取消当前列表</button>
+        <button class="btn btn--tiny" type="button" data-quick="duo512">仅 Duo 512GB (默认)</button>
+      </div>
+    </div>
+
+    <div id="pickerBody" class="picker-body">
+      <p class="picker-placeholder">加载机型目录…</p>
+    </div>
+
+    <footer class="modal-foot">
+      <div class="picker-summary">
+        <p id="pickerSummary" class="picker-summary-main">已选 0 / 40</p>
+        <p id="pickerBudget" class="picker-summary-hint">请至少勾选 1 款要监控的机型</p>
+      </div>
+      <div class="modal-actions">
+        <button id="pickerCancelBtn" class="btn btn--ghost" type="button">取消</button>
+        <button id="pickerSaveBtn" class="btn btn--primary" type="button" disabled>保存监控机型</button>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<div id="toastHost" class="toast-host" aria-live="assertive" aria-atomic="false"></div>
+
+<script src="/app.js" defer></script>
+</body>
+</html>

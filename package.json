@@ -1,0 +1,21 @@
+{
+  "name": "iphone_stock_checker",
+  "version": "1.1.0",
+  "description": "Kanto Apple Store real-time stock checker for iPhone 18 Pro / Pro Max & iPhone Duo (40 SKUs)",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "test": "node --test test/*.test.js"
+  },
+  "keywords": [
+    "iphone",
+    "apple-store",
+    "japan",
+    "stock-checker",
+    "restock-monitor"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {}
+}

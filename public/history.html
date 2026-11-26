@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#f5f5f7" />
+<meta name="description" content="Kanto Apple Store · iPhone 18 Pro / Pro Max 与 iPhone Duo 全系 40 款机型关东圈 6 家直营店补货历史可视化分析" />
+<title>Kanto Apple Store · iPhone 18 &amp; Duo 补货历史分析</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111'/%3E%3Ccircle cx='32' cy='24' r='7' fill='%23fff'/%3E%3Crect x='22' y='34' width='20' height='14' rx='4' fill='%23fff'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <span class="brand-dot"></span>
+        <span class="brand-ring"></span>
+      </div>
+      <div class="brand-copy">
+        <h1>Kanto Apple Store · iPhone 18 &amp; Duo 补货历史分析</h1>
+        <p class="subtitle">
+          过去补货事件可视化 <strong>iPhone Duo / 18 Pro / 18 Pro Max 全系 40 款</strong>
+          <span class="dot-sep">·</span> 关东圈全 6 家直营店
+          <span class="dot-sep">·</span> 全部时间按 JST 东京时间统计
+        </p>
+      </div>
+    </div>
+
+    <div class="status-cluster">
+      <div class="badge-row">
+        <span id="historySseBadge" class="badge badge--pending" role="status" aria-live="polite">
+          <span class="dot"></span><span id="historySseText">连接中…</span>
+        </span>
+        <span id="historyCountBadge" class="badge badge--muted">-- 条记录</span>
+        <span id="historySimBadge" class="badge badge--purple" hidden>预览模拟数据</span>
+      </div>
+
+      <div class="status-meta">
+        <div class="meta-line">
+          <span class="meta-label">数据更新</span>
+          <span id="historyUpdatedAt" class="meta-value">--</span>
+        </div>
+        <div class="meta-line meta-line--tight">
+          <span class="meta-label">真实捕获</span>
+          <span id="historyRealCount" class="meta-value">--</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-label">模拟</span>
+          <span id="historySimCount" class="meta-value">--</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-label">仍在库</span>
+          <span id="historyActiveCount" class="meta-value">--</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="page-nav" aria-label="页面导航">
+    <a href="/" class="page-nav-link">📡 实时在库监控</a>
+    <a href="/history" class="page-nav-link is-active" aria-current="page">📊 过去补货历史 <span id="historyNavCount" class="nav-count" hidden>0</span></a>
+  </nav>
+
+  <div class="toolbar">
+    <div class="toolbar-group">
+      <button id="simulateBtn" class="btn btn--sim" type="button">
+        <span class="btn-icon" aria-hidden="true">🔔</span>
+        <span class="btn-label">模拟一次补货</span>
+      </button>
+      <button id="clearSimBtn" class="btn btn--ghost" type="button" disabled>
+        <span class="btn-icon" aria-hidden="true">🧹</span>
+        <span class="btn-label">清空模拟记录</span>
+      </button>
+    </div>
+
+    <div class="toolbar-group toolbar-group--end">
+      <a class="btn btn--secondary" href="/">← 返回实时监控</a>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="layout">
+  <!-- ===== Banners ===== -->
+  <div id="bannerHost" class="banner-host" aria-live="polite"></div>
+
+  <!-- ===== Filters / data source ===== -->
+  <section class="section" aria-labelledby="filtersHeading">
+    <div class="section-head section-head--wrap">
+      <div>
+        <h2 id="filtersHeading" class="section-title">筛选与数据源</h2>
+        <p class="section-sub">时间范围为滚动窗口，全部按 JST（Asia/Tokyo）计算</p>
+      </div>
+      <span id="filterSummary" class="chip chip--quiet" aria-live="polite">等待数据…</span>
+    </div>
+
+    <div class="filter-panel">
+      <div class="filter-row">
+        <span class="filter-label">时间范围</span>
+        <div id="rangeFilter" class="filter-bar" role="group" aria-label="时间范围筛选">
+          <button class="pill is-active" type="button" data-range="all" aria-pressed="true">全部时间</button>
+          <button class="pill" type="button" data-range="24h" aria-pressed="false">近 24 小时</button>
+          <button class="pill" type="button" data-range="7d" aria-pressed="false">近 7 天</button>
+          <button class="pill" type="button" data-range="30d" aria-pressed="false">近 30 天</button>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <span class="filter-label">机型系列</span>
+        <div id="seriesFilter" class="filter-bar" role="group" aria-label="机型系列筛选">
+          <button class="pill is-active" type="button" data-series="all" aria-pressed="true">全部系列</button>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <span class="filter-label">配色</span>
+        <div id="colorFilter" class="filter-bar" role="group" aria-label="配色筛选">
+          <button class="pill is-active" type="button" data-color="all" aria-pressed="true">全部配色</button>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <span class="filter-label">门店</span>
+        <div class="select-wrap">
+          <label class="sr-only" for="storeFilter">门店筛选</label>
+          <select id="storeFilter" class="select">
+            <option value="all" selected>全部关东 6 店</option>
+            <option value="R718">Apple 丸の内</option>
+            <option value="R079">Apple 銀座</option>
+            <option value="R224">Apple 表参道</option>
+            <option value="R128">Apple 新宿</option>
+            <option value="R119">Apple 渋谷</option>
+            <option value="R710">Apple 川崎</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="filter-row filter-row--toggle">
+        <div class="setting-copy">
+          <div class="setting-title">包含模拟测试记录</div>
+          <p class="setting-desc">默认仅统计真实补货；开启后可预览「模拟一次补货」生成的演示数据</p>
+        </div>
+        <label class="switch">
+          <input id="simToggle" type="checkbox" />
+          <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+          <span class="sr-only">包含模拟测试记录</span>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== KPI cards ===== -->
+  <section class="section" aria-labelledby="kpiHeading">
+    <div class="section-head">
+      <div>
+        <h2 id="kpiHeading" class="section-title">核心指标</h2>
+        <p class="section-sub">基于当前筛选条件下的补货记录</p>
+      </div>
+    </div>
+
+    <div id="kpiGrid" class="kpi-grid" aria-busy="true">
+      <article class="kpi-card">
+        <p class="kpi-label">累计捕获补货</p>
+        <p class="kpi-value">--</p>
+        <p class="kpi-sub">加载中…</p>
+      </article>
+      <article class="kpi-card">
+        <p class="kpi-label">最常放货门店</p>
+        <p class="kpi-value">--</p>
+        <p class="kpi-sub">加载中…</p>
+      </article>
+      <article class="kpi-card">
+        <p class="kpi-label">高频放货时段 (JST)</p>
+        <p class="kpi-value">--</p>
+        <p class="kpi-sub">加载中…</p>
+      </article>
+      <article class="kpi-card">
+        <p class="kpi-label">平均在库时长</p>
+        <p class="kpi-value">--</p>
+        <p class="kpi-sub">加载中…</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===== Charts ===== -->
+  <section class="section" aria-labelledby="chartsHeading">
+    <div class="section-head section-head--wrap">
+      <div>
+        <h2 id="chartsHeading" class="section-title">可视化图表</h2>
+        <p class="section-sub">纯 SVG / CSS 绘制 · 无任何第三方图表库 · 时间轴均为 JST</p>
+      </div>
+      <div class="chart-legend" id="chartLegend" aria-hidden="true"></div>
+    </div>
+
+    <div class="chart-grid">
+      <article class="chart-card" aria-labelledby="hourChartTitle">
+        <div class="chart-head">
+          <div>
+            <h3 id="hourChartTitle" class="chart-title">24 小时放货时段分布</h3>
+            <p class="chart-hint">JST 00–23 时 · 堆叠柱状图（按配色）</p>
+          </div>
+          <span id="peakHourBadge" class="chip chip--quiet" hidden>--</span>
+        </div>
+        <div class="chart-body chart-scroll">
+          <div id="hourChart" class="hour-chart" aria-busy="true"></div>
+        </div>
+        <p class="chart-foot" id="hourChartFoot">--</p>
+      </article>
+
+      <article class="chart-card" aria-labelledby="storeChartTitle">
+        <div class="chart-head">
+          <div>
+            <h3 id="storeChartTitle" class="chart-title">关东圈 6 家门店放货排行</h3>
+            <p class="chart-hint">按总次数降序 · 多配色堆叠</p>
+          </div>
+          <span class="chip chip--quiet">6 店全览</span>
+        </div>
+        <div class="chart-body">
+          <div id="storeChart" class="rank-chart" aria-busy="true"></div>
+        </div>
+        <p class="chart-foot" id="storeChartFoot">--</p>
+      </article>
+
+      <article class="chart-card" aria-labelledby="donutChartTitle">
+        <div class="chart-head">
+          <div>
+            <h3 id="donutChartTitle" class="chart-title">配色放货占比 &amp; 存活对比</h3>
+            <p class="chart-hint">全 6 种配色（白 / 蓝 / 酒红 / 冰川 / 银 / 黑）</p>
+          </div>
+        </div>
+        <div id="donutChart" class="chart-body donut-section" aria-busy="true">
+          <p class="chart-placeholder">加载中…</p>
+        </div>
+      </article>
+
+      <article class="chart-card" aria-labelledby="heatmapTitle">
+        <div class="chart-head">
+          <div>
+            <h3 id="heatmapTitle" class="chart-title">门店 × 时段热力矩阵</h3>
+            <p class="chart-hint">6 店 × 24h JST · 0 / 1 / 2 / 3+ 次</p>
+          </div>
+          <span class="chip chip--quiet">近 14 天趋势</span>
+        </div>
+        <div id="heatmapChart" class="chart-body" aria-busy="true">
+          <p class="chart-placeholder">加载中…</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===== Records ===== -->
+  <section class="section" aria-labelledby="recordsHeading">
+    <div class="section-head section-head--wrap">
+      <div>
+        <h2 id="recordsHeading" class="section-title">补货历史明细</h2>
+        <p class="section-sub">按放货时间倒序 · 仍在库记录每秒实时更新</p>
+      </div>
+      <span id="recordCountChip" class="chip chip--quiet" aria-live="polite">-- 条</span>
+    </div>
+
+    <div id="recordsHost" class="records-host" aria-busy="true">
+      <div class="skeleton-card"></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>
+      数据直接来自 Apple 日本官网（<span class="mono">apple.com/jp</span>）· 非 Apple 官方产品，仅供个人监控使用
+    </p>
+    <p class="footer-meta">
+      页面状态更新于 <span id="footerUpdatedAt">--</span>
+    </p>
+  </footer>
+</main>
+
+<div id="toastHost" class="toast-host" aria-live="assertive" aria-atomic="false"></div>
+
+<script src="/history.js" defer></script>
+</body>
+</html>

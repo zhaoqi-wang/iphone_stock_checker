@@ -1,0 +1,6 @@
+node_modules/
+.settings.local.json
+.env
+*.log
+.DS_Store
+.restock-history.local.json
